@@ -226,7 +226,7 @@ class _IterationState:
 _MAX_ROUNDS = 16
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=False)
 class SubspaceRequest:
     """The inputs a :class:`SubspacePolicy` builds an iteration's subspaces from."""
 
