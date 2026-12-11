@@ -194,6 +194,7 @@ class TrimPolicy:
         self.carryover_ratio = carryover_ratio
         self.max_strings_per_trim = max_strings_per_trim
         self.max_carryover = max_carryover
+        self._state = {'level': 1}
 
     def refine(
         self, results: list[SCIResult], round_index: int
@@ -204,6 +205,7 @@ class TrimPolicy:
         merged into a single subspace, which the loop diagonalizes as the second round.
         """
         if round_index:
+            self._state['level'] = 2
             return None
         kept_a, kept_b = [], []
         for result in results:
@@ -232,10 +234,15 @@ class TrimPolicy:
         alone does not. The treatment of ``symmetrize_spin`` is the same too: it ranks the
         two sectors together before merging them.
         """
+        if self._state['level'] == 2:
+            carryover_ratio = None
+        else:
+            carryover_ratio = self.carryover_ratio
+
         return _select_carryover(
             result,
             threshold=self.carryover_threshold,
-            ratio=self.carryover_ratio,
+            ratio=carryover_ratio,
             max_strings=self.max_carryover,
             symmetrize_spin=symmetrize_spin,
         )
@@ -249,6 +256,7 @@ class TrimPolicy:
                 first iteration, before there is any carryover, its subspace would have
                 no strings at all.
         """
+        self._state['level'] = 1
         num_bitstrings = len(request.bitstrings)
         if num_bitstrings < request.num_batches:
             message = (
